@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CLICKY</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a0a14;
+      cursor: crosshair;
+      font-family: monospace;
+    }
+
+
+    .title {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      font-size: 28px;
+      letter-spacing: 0.35em;
+      color: #eaeaff;
+      text-transform: uppercase;
+      user-select: none;
+      pointer-events: none;
+      text-shadow:
+        0 0 6px rgba(120, 160, 255, 0.4),
+        0 0 12px rgba(120, 160, 255, 0.2);
+    }
+.
+   click circles code
+    .circle {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      animation: pop 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes pop {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="title">CLICKY</div>
+
+  <script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    let hue = 0;
+
+    function playSpatialSound(x, y) {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+
+      const frequency = 150 + (x / width) * 900;
+      const waveTypes = ["sine", "triangle", "square", "sawtooth"];
+      const waveIndex = Math.floor((y / height) * waveTypes.length);
+
+      const oscillator = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      oscillator.type = waveTypes[waveIndex];
+      oscillator.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+
+      gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioCtx.currentTime + 0.18
+      );
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      oscillator.start();
+      oscillator.stop(audioCtx.currentTime + 0.18);
+    }
+
+    document.addEventListener("click", (e) => {
+      // color cycling
+      hue = (hue + 35) % 360;
+
+      const circle = document.createElement("div");
+      circle.className = "circle";
+      circle.style.left = `${e.clientX}px`;
+      circle.style.top = `${e.clientY}px`;
+      circle.style.background = `radial-gradient(circle at top left,
+        hsl(${hue}, 90%, 65%),
+        hsl(${(hue + 60) % 360}, 90%, 45%))`;
+      circle.style.boxShadow = `0 0 15px hsl(${hue}, 90%, 60%)`;
+
+      document.body.appendChild(circle);
+      setTimeout(() => circle.remove(), 600);
+
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      playSpatialSound(e.clientX, e.clientY);
+    });
+  </script>
+
+</body>
+</html>
